@@ -15,13 +15,12 @@
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f6;--surface:#fff;--ink:#14213d;--muted:#5b6478;--line:#d5dbe6;--accent:#2446d8;--accent-ink:#fff;--ok:#1f8a5b;--bad:#c23b3b;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#eef1f6;--surface:#fff;--ink:#14213d;--muted:#5b6478;--line:#d5dbe6;--accent:#2446d8;--accent-ink:#fff;--ok:#1f8a5b;--bad:#c23b3b}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1524;--surface:#18203a;--ink:#e8ecf7;--muted:#9aa5c0;--line:#2b3555;--accent:#6c8cff;--accent-ink:#0f1524;--ok:#4cc38a;--bad:#ff7b7b;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0f1524;--surface:#18203a;--ink:#e8ecf7;--muted:#9aa5c0;--line:#2b3555;--accent:#6c8cff;--accent-ink:#0f1524;--ok:#4cc38a;--bad:#ff7b7b;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+body{background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 main{max-width:1000px;margin:0 auto;padding:16px}
 a.back{color:var(--accent);font-weight:600;text-decoration:none}
 h1{font-size:1.5rem;font-weight:800;margin:6px 0 2px}
@@ -38,6 +37,7 @@ textarea{min-height:130px;font-family:ui-monospace,Consolas,monospace;font-size:
 .chk input{width:auto}
 button{font:inherit;font-weight:600;padding:11px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.sm{padding:6px 10px;font-size:.82rem;border-radius:8px}
 button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #status{margin:10px 0 0;font-size:.95rem;color:var(--muted)}
 #status.ok{color:var(--ok)}#status.err{color:var(--bad)}
@@ -45,8 +45,11 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 [hidden]{display:none!important}
 
 /* ---- the cards (real size: 85.6 x 54 mm) ---- */
-.sheet{display:grid;gap:4mm}
+.sheet{display:grid;gap:6mm}
+.student-block{display:flex;flex-direction:column;gap:6px}
 .pair{display:flex;flex-wrap:wrap;gap:4mm}
+.photo-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.photo-pick input[type=file]{width:auto;max-width:260px;padding:5px 8px;font-size:.82rem}
 .card{position:relative;width:85.6mm;height:54mm;flex:none;background:#fff;border:.3mm solid #b9c3d9;border-radius:3.2mm;overflow:hidden;color:#3a2a2f;font-family:Arial,Helvetica,sans-serif}
 .card div{position:absolute}
 .card::before{content:"";position:absolute;inset:0;display:none;background-image:var(--logo),var(--logo);background-size:12mm 12mm,12mm 12mm;background-position:0 0,6mm 6mm;background-repeat:repeat;opacity:.09}
@@ -62,12 +65,14 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 .photo::before{content:"";position:absolute;left:50%;top:6mm;width:8.8mm;height:8.8mm;margin-left:-4.4mm;border-radius:50%;background:#b6c0cf}
 .photo::after{content:"";position:absolute;left:2mm;right:2mm;top:15mm;height:18mm;border-radius:50%;background:#b6c0cf}
 .photo span{position:absolute;left:0;right:0;bottom:.8mm;z-index:2}
+.photo.has-img::before,.photo.has-img::after,.photo.has-img span{display:none}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .f{white-space:nowrap}
 .fv{overflow:hidden;text-overflow:ellipsis}
 .fl{font-weight:700;font-size:5.1pt;color:#3a2a2f;line-height:2.1mm}
 .fv{font-weight:700;font-size:6.1pt;color:#1f6fb8;line-height:2.7mm}
-.wm{left:0;right:0;top:19mm;text-align:center;font-weight:800;font-size:34pt;color:rgba(226,58,74,.13);transform:rotate(20deg);pointer-events:none}
-.sn{left:0;right:0;bottom:.3mm;height:1.6mm;line-height:1.6mm;text-align:center;color:#fff;font-weight:700;font-size:4.4pt}
+.wm{left:0;right:0;top:19mm;text-align:center;font-weight:800;font-size:34pt;color:rgba(226,58,74,.13);transform:rotate(20deg);pointer-events:none;z-index:4}
+.sn{left:0;right:0;bottom:.3mm;height:1.6mm;line-height:1.6mm;text-align:center;color:#fff;font-weight:700;font-size:4.4pt;z-index:5}
 .bandtop{left:0;right:0;top:0;height:14mm;background:#3f8fe0;color:#fff;text-align:center}
 .bandtop .l1{position:absolute;left:0;right:0;top:3.4mm;font-weight:700;font-size:7pt}
 .bandtop .l2{position:absolute;left:0;right:0;top:8.2mm;font-style:italic;font-size:5.6pt}
@@ -80,8 +85,10 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 @media print{
   @page{size:A4;margin:10mm}
   body{background:#fff}
-  .noprint{display:none!important}
+  .noprint,.photo-pick{display:none!important}
   main{padding:0;max-width:none}
+  .sheet{gap:4mm}
+  .student-block{gap:0}
   .pair{flex-wrap:nowrap;break-inside:avoid}
   .card{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -120,7 +127,7 @@ Email: ar@kumiuniversity.ac.ug
 Website: www.kumiuniversity.ac.ug</textarea></div>
       <div class="row"><label class="chk"><input type="checkbox" id="showLogo" checked> Show the logo on the front</label><label class="chk"><input type="checkbox" id="usePattern" checked> Logo background pattern</label></div>
       <div class="row"><label class="chk"><input type="checkbox" id="sample" checked> Mark cards as SAMPLE (untick only for approved, real cards)</label></div>
-      <p class="note">This tool lays out the card and its QR code. Photos, signatures and the final card printing stay with the university's ID office.</p>
+      <p class="note">This tool lays out the card and its QR code. Upload each student's photo directly on their generated card below before printing.</p>
     </div>
 
     <div class="row" style="margin-top:0">
@@ -201,6 +208,19 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     if(cfg.logo&&cfg.pattern){c.classList.add("pat")}
   }
   function wmark(card,cfg){if(cfg.sample){card.appendChild(el("div","wm","SAMPLE"))}}
+  function renderPhoto(ph,src){
+    var existing=ph.querySelector("img");
+    if(existing){existing.remove()}
+    if(src){
+      var img=document.createElement("img");
+      img.src=src;
+      img.alt="Student photo";
+      ph.appendChild(img);
+      ph.classList.add("has-img");
+    }else{
+      ph.classList.remove("has-img");
+    }
+  }
   function frontCard(s,cfg){
     var c=el("div","card");dress(c,cfg,true);
     c.appendChild(el("div","bt"));c.appendChild(el("div","bb"));
@@ -209,7 +229,9 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     var inst=el("div","inst",name);inst.style.fontSize=(cfg.showLogo?(len<=15?14:len<=19?12:len<=26?10:8.5):(len<=16?17:len<=22?14:len<=30?11:9))+"pt";c.appendChild(inst);
     c.appendChild(el("div","ctitle","STUDENT'S IDENTITY CARD"));
     c.appendChild(el("div","rule"));
-    var ph=el("div","photo");ph.appendChild(el("span",null,"PHOTO"));c.appendChild(ph);
+    var ph=el("div","photo");ph.appendChild(el("span",null,"PHOTO"));
+    renderPhoto(ph,s.photo);
+    c.appendChild(ph);
     field(c,26,0,"Surname",s.surname);
     field(c,26,1,"Given Name",s.given);
     field(c,26,2,"Nationality",cfg.nat);
@@ -261,11 +283,52 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
       var sx=/^m/i.test(r[2]||"")?"M":(/^f/i.test(r[2]||"")?"F":"");
       if(!sx||!r[4]||!r[5]){warn++}
       var s={surname:surname,given:given,sex:sx,reg:reg,faculty:(r[4]||"").toUpperCase(),course:r[5]||"",
-        card:r[6]||("STU-"+yr+"-"+("00000"+(made+1)).slice(-5)),qrName:title(surname)+" "+title(given),sexLong:sx==="M"?"Male":(sx==="F"?"Female":"")};
+        card:r[6]||("STU-"+yr+"-"+("00000"+(made+1)).slice(-5)),qrName:title(surname)+" "+title(given),sexLong:sx==="M"?"Male":(sx==="F"?"Female":""),photo:""};
+      var block=el("div","student-block");
       var pair=el("div","pair");
-      if(!backOnly){pair.appendChild(frontCard(s,cfg))}
+      var frontEl=!backOnly?frontCard(s,cfg):null;
+      if(frontEl){pair.appendChild(frontEl)}
       pair.appendChild(backCard(s,cfg));
-      sheet.appendChild(pair);made++;
+      block.appendChild(pair);
+
+      if(frontEl){
+        var pick=el("div","photo-pick");
+        var inputId="photo-"+made;
+        var lbl=document.createElement("label");
+        lbl.htmlFor=inputId;
+        lbl.style.margin="0";
+        lbl.textContent="Photo for "+s.qrName+" ("+s.reg+"):";
+        var inp=document.createElement("input");
+        inp.type="file";
+        inp.id=inputId;
+        inp.accept="image/*";
+        var clr=el("button","sm","Remove photo");
+        clr.type="button";
+        clr.hidden=true;
+        inp.onchange=function(ev){
+          var f=ev.target.files&&ev.target.files[0];
+          if(!f){return}
+          var rd=new FileReader();
+          rd.onload=function(){
+            s.photo=String(rd.result||"");
+            renderPhoto(frontEl.querySelector(".photo"),s.photo);
+            clr.hidden=!s.photo;
+          };
+          rd.readAsDataURL(f);
+        };
+        clr.onclick=function(){
+          s.photo="";
+          inp.value="";
+          renderPhoto(frontEl.querySelector(".photo"),"");
+          clr.hidden=true;
+        };
+        pick.appendChild(lbl);
+        pick.appendChild(inp);
+        pick.appendChild(clr);
+        block.appendChild(pick);
+      }
+
+      sheet.appendChild(block);made++;
     });
     var msg=made+" card"+(made===1?"":"s")+" ready.";
     if(skipped.length){msg+=" Skipped row(s) "+skipped.join(", ")+" (missing a name or reg number, or a duplicate reg number)."}
@@ -297,5 +360,6 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
 })();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+  
 </body>
 </html>
