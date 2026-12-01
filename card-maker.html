@@ -44,6 +44,17 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 .note{font-size:.88rem;color:var(--muted);margin:10px 0 0}
 [hidden]{display:none!important}
 
+/* ---- Signature Pad Modal ---- */
+.modal-backdrop{position:fixed;inset:0;background:rgba(10,16,32,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-card{width:100%;max-width:480px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.modal-head h3{margin:0;font-size:1.05rem}
+.pad-wrap{position:relative;border:1.5px dashed var(--line);border-radius:12px;background:#fff;overflow:hidden;touch-action:none}
+.pad-wrap canvas{display:block;width:100%;height:180px;touch-action:none;cursor:crosshair}
+.pad-guide{position:absolute;left:18px;right:18px;bottom:34px;border-bottom:1px solid #cbd5e1;pointer-events:none}
+.modal-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.modal-actions .left,.modal-actions .right{display:flex;gap:8px;flex-wrap:wrap}
+
 /* ---- the cards (real size: 85.6 x 54 mm) ---- */
 .sheet{display:grid;gap:6mm}
 .student-block{display:flex;flex-direction:column;gap:6px}
@@ -95,7 +106,7 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 @media print{
   @page{size:A4;margin:10mm}
   body{background:#fff}
-  .noprint,.photo-pick{display:none!important}
+  .noprint,.photo-pick,.modal-backdrop{display:none!important}
   main{padding:0;max-width:none}
   .sheet{gap:4mm}
   .student-block{gap:0}
@@ -129,9 +140,14 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
         <div><label for="expiry">Expiry date</label><input type="text" id="expiry"></div>
         <div><label for="logoFile">University logo (optional)</label><input type="file" id="logoFile" accept="image/*"><p class="note" id="logoName" style="margin:4px 0 0">Using the Kumi University logo. <a href="#" id="logoReset" style="color:var(--accent);font-weight:600">Reset</a></p></div>
         <div>
-          <label for="regSigFile">Academic Registrar's signature (optional)</label>
+          <label for="regSigFile">Academic Registrar's signature</label>
           <input type="file" id="regSigFile" accept="image/*">
-          <p class="note" id="regSigName" style="margin:4px 0 0">Leave blank to print a signature line. <a href="#" id="regSigClear" style="color:var(--accent);font-weight:600" hidden>Clear</a></p>
+          <div class="row" style="margin-top:6px">
+            <button type="button" class="sm" id="regSigDraw">Draw signature</button>
+            <button type="button" class="sm" id="regSigDownload" hidden>Download PNG</button>
+            <button type="button" class="sm" id="regSigClear" hidden>Clear</button>
+          </div>
+          <p class="note" id="regSigName" style="margin:4px 0 0">Leave blank to print a signature line.</p>
         </div>
         <div><label for="layout">Print layout</label><select id="layout"><option value="both">Front and back</option><option value="back">Back only (QR side)</option></select></div>
       </div>
@@ -142,7 +158,7 @@ Email: ar@kumiuniversity.ac.ug
 Website: www.kumiuniversity.ac.ug</textarea></div>
       <div class="row"><label class="chk"><input type="checkbox" id="showLogo" checked> Show the logo on the front</label><label class="chk"><input type="checkbox" id="usePattern" checked> Logo background pattern</label></div>
       <div class="row"><label class="chk"><input type="checkbox" id="sample" checked> Mark cards as SAMPLE (untick only for approved, real cards)</label></div>
-      <p class="note">This tool lays out the card and its QR code. Upload each student's photo and signature directly on their generated card below before printing (or leave blank to sign by hand).</p>
+      <p class="note">This tool lays out the card and its QR code. Upload or draw each student's signature and photo on their generated card below before printing (or leave blank to sign by hand).</p>
     </div>
 
     <div class="row" style="margin-top:0">
@@ -154,6 +170,30 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
   </div>
   <div class="sheet" id="sheet"></div>
 </main>
+
+<div class="modal-backdrop noprint" id="sigModal" role="dialog" aria-modal="true" aria-labelledby="sigModalTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="sigModalTitle">Draw signature</h3>
+      <button type="button" class="sm" id="sigModalClose" aria-label="Close signature pad">&times;</button>
+    </div>
+    <p class="note" style="margin:0 0 10px">Use your finger on a touchscreen or your mouse/trackpad inside the box.</p>
+    <div class="pad-wrap">
+      <canvas id="sigCanvas" width="440" height="180"></canvas>
+      <div class="pad-guide"></div>
+    </div>
+    <div class="modal-actions">
+      <div class="left">
+        <button type="button" class="sm" id="sigPadClear">Clear pad</button>
+        <button type="button" class="sm" id="sigPadDownload">Download PNG</button>
+      </div>
+      <div class="right">
+        <button type="button" class="sm" id="sigPadCancel">Cancel</button>
+        <button type="button" class="sm primary" id="sigPadSave">Use signature</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -184,6 +224,35 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
 
   function say(msg,kind){var s=$("status");s.textContent=msg;s.className=kind||""}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls){e.className=cls}if(text!=null){e.textContent=text}return e}
+  function slugFile(name){
+    return String(name||"signature").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"signature";
+  }
+  function triggerDownload(href,filename){
+    var a=document.createElement("a");
+    a.href=href;
+    a.download=filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  function downloadSigSrc(src,filename){
+    if(!src){return}
+    if(src.indexOf("data:")===0){
+      triggerDownload(src,filename);
+      return;
+    }
+    var img=new Image();
+    img.crossOrigin="anonymous";
+    img.onload=function(){
+      var cv=document.createElement("canvas");
+      cv.width=img.naturalWidth||440;
+      cv.height=img.naturalHeight||180;
+      cv.getContext("2d").drawImage(img,0,0);
+      triggerDownload(cv.toDataURL("image/png"),filename);
+    };
+    img.onerror=function(){triggerDownload(src,filename)};
+    img.src=src;
+  }
   function splitLine(line,d){
     var out=[],cur="",q=false;
     for(var i=0;i<line.length;i++){
@@ -253,6 +322,84 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     box.appendChild(el("div","sig-lbl",labelText));
     return box;
   }
+
+  // ---- Signature pad modal state & drawing logic ----
+  var sigModal=$("sigModal"),sigCanvas=$("sigCanvas"),sigCtx=sigCanvas.getContext("2d");
+  var drawing=false,hasStroke=false,activeSigTarget=null,activeSigFilename="signature.png";
+  sigCtx.strokeStyle="#14213d";
+  sigCtx.lineWidth=3;
+  sigCtx.lineCap="round";
+  sigCtx.lineJoin="round";
+
+  function clearPad(){
+    sigCtx.clearRect(0,0,sigCanvas.width,sigCanvas.height);
+    hasStroke=false;
+  }
+  function canvasPt(e){
+    var r=sigCanvas.getBoundingClientRect();
+    var sx=sigCanvas.width/(r.width||1),sy=sigCanvas.height/(r.height||1);
+    return {x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy};
+  }
+  sigCanvas.addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    sigCanvas.setPointerCapture(e.pointerId);
+    drawing=true;hasStroke=true;
+    var p=canvasPt(e);
+    sigCtx.beginPath();
+    sigCtx.moveTo(p.x,p.y);
+  });
+  sigCanvas.addEventListener("pointermove",function(e){
+    if(!drawing){return}
+    e.preventDefault();
+    var p=canvasPt(e);
+    sigCtx.lineTo(p.x,p.y);
+    sigCtx.stroke();
+  });
+  function endDraw(e){
+    if(!drawing){return}
+    drawing=false;
+    if(e&&sigCanvas.hasPointerCapture&&sigCanvas.hasPointerCapture(e.pointerId)){
+      sigCanvas.releasePointerCapture(e.pointerId);
+    }
+  }
+  sigCanvas.addEventListener("pointerup",endDraw);
+  sigCanvas.addEventListener("pointercancel",endDraw);
+
+  function openSigModal(titleText,filename,onSave){
+    activeSigTarget=onSave;
+    activeSigFilename=filename||"signature.png";
+    $("sigModalTitle").textContent=titleText;
+    clearPad();
+    sigModal.hidden=false;
+  }
+  function closeSigModal(){
+    sigModal.hidden=true;
+    activeSigTarget=null;
+  }
+  $("sigPadClear").onclick=clearPad;
+  $("sigPadDownload").onclick=function(){
+    if(!hasStroke){say("Draw a signature in the box first to download it.","err");return}
+    triggerDownload(sigCanvas.toDataURL("image/png"),activeSigFilename);
+  };
+  $("sigPadCancel").onclick=closeSigModal;
+  $("sigModalClose").onclick=closeSigModal;
+  sigModal.addEventListener("click",function(e){if(e.target===sigModal){closeSigModal()}});
+  $("sigPadSave").onclick=function(){
+    if(!hasStroke){say("Draw a signature in the box first, or click Cancel.","err");return}
+    var dataUrl=sigCanvas.toDataURL("image/png");
+    var fn=activeSigTarget;
+    closeSigModal();
+    if(typeof fn==="function"){fn(dataUrl)}
+  };
+
+  function setRegSig(src,labelText){
+    regSigSrc=src||"";
+    $("regSigName").textContent=labelText||(regSigSrc?"Signature set.":"Leave blank to print a signature line.");
+    $("regSigDownload").hidden=!regSigSrc;
+    $("regSigClear").hidden=!regSigSrc;
+    document.querySelectorAll(".sig-reg .sig-img-wrap").forEach(function(w){renderSig(w,regSigSrc,"Academic Registrar")});
+  }
+
   function frontCard(s,cfg){
     var c=el("div","card");dress(c,cfg,true);
     c.appendChild(el("div","bt"));c.appendChild(el("div","bb"));
@@ -363,7 +510,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
         photoGrp.appendChild(inp);
         photoGrp.appendChild(clr);
 
-        // Holder's signature uploader
+        // Holder's signature uploader + draw modal + download
         var sigGrp=el("div","pick-group");
         var sigId="sig-"+made;
         var sigLbl=document.createElement("label");
@@ -374,28 +521,47 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
         sigInp.type="file";
         sigInp.id=sigId;
         sigInp.accept="image/*";
+        var sigDrawBtn=el("button","sm","Draw signature");
+        sigDrawBtn.type="button";
+        var sigDlBtn=el("button","sm","Download");
+        sigDlBtn.type="button";
+        sigDlBtn.hidden=true;
         var sigClr=el("button","sm","Remove");
         sigClr.type="button";
         sigClr.hidden=true;
+        var sigFilename=slugFile(s.reg||s.qrName)+"-signature.png";
+
+        function applyStudentSig(src){
+          s.sig=src||"";
+          renderSig(frontEl.querySelector(".sig-holder .sig-img-wrap"),s.sig,"Holder's Signature");
+          sigDlBtn.hidden=!s.sig;
+          sigClr.hidden=!s.sig;
+        }
         sigInp.onchange=function(ev){
           var f=ev.target.files&&ev.target.files[0];
           if(!f){return}
           var rd=new FileReader();
-          rd.onload=function(){
-            s.sig=String(rd.result||"");
-            renderSig(frontEl.querySelector(".sig-holder .sig-img-wrap"),s.sig,"Holder's Signature");
-            sigClr.hidden=!s.sig;
-          };
+          rd.onload=function(){applyStudentSig(String(rd.result||""))};
           rd.readAsDataURL(f);
         };
+        sigDrawBtn.onclick=function(){
+          openSigModal("Holder's Signature — "+s.qrName+" ("+s.reg+")",sigFilename,function(dataUrl){
+            sigInp.value="";
+            applyStudentSig(dataUrl);
+          });
+        };
+        sigDlBtn.onclick=function(){
+          if(!s.sig){return}
+          downloadSigSrc(s.sig,sigFilename);
+        };
         sigClr.onclick=function(){
-          s.sig="";
           sigInp.value="";
-          renderSig(frontEl.querySelector(".sig-holder .sig-img-wrap"),"","Holder's Signature");
-          sigClr.hidden=true;
+          applyStudentSig("");
         };
         sigGrp.appendChild(sigLbl);
         sigGrp.appendChild(sigInp);
+        sigGrp.appendChild(sigDrawBtn);
+        sigGrp.appendChild(sigDlBtn);
         sigGrp.appendChild(sigClr);
 
         pick.appendChild(photoGrp);
@@ -422,21 +588,22 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
   $("regSigFile").onchange=function(e){
     var f=e.target.files&&e.target.files[0];if(!f){return}
     var rd=new FileReader();
-    rd.onload=function(){
-      regSigSrc=String(rd.result);
-      $("regSigName").firstChild.textContent="Using: "+f.name+". ";
-      $("regSigClear").hidden=false;
-      document.querySelectorAll(".sig-reg .sig-img-wrap").forEach(function(w){renderSig(w,regSigSrc,"Academic Registrar")});
-    };
+    rd.onload=function(){setRegSig(String(rd.result||""),"Using file: "+f.name)};
     rd.readAsDataURL(f);
   };
-  $("regSigClear").onclick=function(e){
-    e.preventDefault();
-    regSigSrc="";
+  $("regSigDraw").onclick=function(){
+    openSigModal("Academic Registrar's Signature","academic-registrar-signature.png",function(dataUrl){
+      $("regSigFile").value="";
+      setRegSig(dataUrl,"Using drawn signature.");
+    });
+  };
+  $("regSigDownload").onclick=function(){
+    if(!regSigSrc){return}
+    downloadSigSrc(regSigSrc,"academic-registrar-signature.png");
+  };
+  $("regSigClear").onclick=function(){
     $("regSigFile").value="";
-    $("regSigName").firstChild.textContent="Leave blank to print a signature line. ";
-    $("regSigClear").hidden=true;
-    document.querySelectorAll(".sig-reg .sig-img-wrap").forEach(function(w){renderSig(w,"","Academic Registrar")});
+    setRegSig("","Leave blank to print a signature line.");
   };
   $("sample").onchange=function(){
     if(!this.checked&&!confirm("Only turn off SAMPLE for cards that the university's ID office has approved. Turn it off?")){this.checked=true}
