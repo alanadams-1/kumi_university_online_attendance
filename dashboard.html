@@ -23,7 +23,7 @@ header{background:var(--navy);color:#fff;padding:16px 20px;display:flex;gap:14px
 header h1{margin:0;font-size:1.5rem;font-weight:800}
 header small{display:block;opacity:.8;font-weight:400}
 .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-select,input[type=password]{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+select,input[type=password],input[type=number],input[type=search]{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .home{color:#fff;text-decoration:none;font-weight:600;padding:8px 12px;border:1px solid rgba(255,255,255,.45);border-radius:10px}
 .live{display:flex;align-items:center;gap:7px;font-weight:600;font-size:.9rem}
 .dot{width:10px;height:10px;border-radius:50%;background:#9aa5c0}
@@ -37,7 +37,8 @@ main{max-width:1200px;margin:0 auto;padding:18px;display:grid;gap:16px;grid-temp
 .sex{grid-column:span 8}
 .courses{grid-column:span 5}
 .feed{grid-column:span 7}
-@media (max-width:820px){.total,.sex,.courses,.feed{grid-column:span 12}}
+.calc{grid-column:span 12}
+@media (max-width:820px){.total,.sex,.courses,.feed,.calc{grid-column:span 12}}
 .bar{margin:10px 0}
 .bar .lab{display:flex;justify-content:space-between;font-weight:600;margin-bottom:4px}
 .track{height:16px;border-radius:99px;background:var(--bg);overflow:hidden}
@@ -55,8 +56,30 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:.9rem}
 .login{max-width:380px;margin:12vh auto;padding:0 18px;text-align:center}
 .login .card{display:grid;gap:12px}
 button{font:inherit;font-weight:600;padding:11px 16px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .lerr{color:var(--bad);min-height:1.2em;margin:0}
+
+/* ---- 75% Attendance Calculator ---- */
+.calc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.calc-head h2{margin:0}
+.calc-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.calc-controls label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+.calc-controls input,.calc-controls select{width:100%}
+.calc-summary{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.pill{padding:7px 12px;border-radius:99px;background:var(--bg);font-size:.88rem;font-weight:600}
+.pill.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.tbl-wrap{overflow-x:auto}
+table.att-tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+table.att-tbl th,table.att-tbl td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+table.att-tbl th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+table.att-tbl tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:.78rem;font-weight:700}
+.badge.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.badge.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
 [hidden]{display:none!important}
 </style>
 </head>
@@ -86,6 +109,51 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
     <section class="card sex"><h2>Male and female</h2><div id="sexBars"></div></section>
     <section class="card courses"><h2>By course</h2><div id="courseBars"></div></section>
     <section class="card feed"><h2>Latest scans</h2><ul class="list" id="feed"></ul></section>
+
+    <section class="card calc" id="calcSection">
+      <div class="calc-head">
+        <h2>75% attendance calculator</h2>
+        <button type="button" class="sec" id="exportCsv">Export CSV</button>
+      </div>
+      <div class="calc-controls">
+        <div>
+          <label for="totalSessions">Total classes / sessions held</label>
+          <input type="number" id="totalSessions" min="1" step="1" value="1">
+        </div>
+        <div>
+          <label for="thresholdPct">Required threshold (%)</label>
+          <input type="number" id="thresholdPct" min="1" max="100" step="1" value="75">
+        </div>
+        <div>
+          <label for="eligFilter">Eligibility filter</label>
+          <select id="eligFilter">
+            <option value="all">All students</option>
+            <option value="pass">Eligible only</option>
+            <option value="fail">Below threshold only</option>
+          </select>
+        </div>
+        <div>
+          <label for="studentSearch">Search student or reg no.</label>
+          <input type="search" id="studentSearch" placeholder="e.g. 25/U/08/011 or Yusuf">
+        </div>
+      </div>
+      <div class="calc-summary" id="calcSummary"></div>
+      <div class="tbl-wrap">
+        <table class="att-tbl">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Reg No.</th>
+              <th>Course</th>
+              <th class="num">Attended</th>
+              <th class="num">Percentage</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="calcBody"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -94,13 +162,49 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
   var URL_="https://script.google.com/macros/s/AKfycbwVmQ2voet8j7jjXVl2AgxOZNVTFXok4mBpduFmMYP07ImY9Qgz9r6-oDrttb9GMyKe/exec";
   var PIN_KEY="dash:pin";
   var $=function(id){return document.getElementById(id)};
-  var pin="",records=[],seen={},first=true,timer=null;
+  var pin="",records=[],seen={},first=true,timer=null,lastExportRows=[];
   try{pin=localStorage.getItem(PIN_KEY)||"";if(!pin){pin=(JSON.parse(localStorage.getItem("attendance:cfg")||"{}").pin)||""}}catch(e){}
 
   function key(r){return String(r.session).toLowerCase()+"|"+String(r.reg).toLowerCase()}
   function tm(ts){return new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
   function status(txt,cls){$("status").textContent=txt;$("dot").className="dot "+(cls||"")}
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+  function csvCell(v){
+    var s=String(v==null?"":v);
+    if(/^[=+\-@\t\r]/.test(s))s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  }
+
+  function exportEligibilityCsv(){
+    if(!lastExportRows.length){return}
+    var header=["Student","Registration Number","Course","Attended Sessions","Total Sessions","Attendance (%)","Threshold (%)","Status","Sessions Needed"];
+    var lines=[header.map(csvCell).join(",")];
+    lastExportRows.forEach(function(item){
+      lines.push([
+        item.name,
+        item.reg,
+        item.course,
+        item.attended,
+        item.totalSessions,
+        item.pct.toFixed(1),
+        item.threshold,
+        item.eligible?"Eligible":"Below Threshold",
+        item.shortfall
+      ].map(csvCell).join(","));
+    });
+    var blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8;"});
+    var url=URL.createObjectURL(blob);
+    var sessSlug=String($("session").value||"all").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"all";
+    var filtSlug=String($("eligFilter").value||"all").toLowerCase();
+    var a=document.createElement("a");
+    a.href=url;
+    a.download="attendance-"+sessSlug+"-"+filtSlug+".csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  }
 
   function bar(label,n,total,cls){
     var w=el("div","bar"),l=el("div","lab"),t=el("div","track"),f=el("div","fill "+(cls||""));
@@ -117,6 +221,105 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
     var a=el("option","","All sessions");a.value="__all";sel.appendChild(a);
     names.forEach(function(n){var o=el("option","",n);o.value=n;sel.appendChild(o)});
     sel.value=names.indexOf(cur)>=0||cur==="__all"?cur:"__all";
+  }
+
+  function renderCalculator(rows){
+    var totalSessions=Math.max(1,parseInt($("totalSessions").value,10)||1);
+    var threshold=Math.min(100,Math.max(1,parseFloat($("thresholdPct").value)||75));
+    var minNeeded=Math.ceil((threshold/100)*totalSessions);
+    var filterVal=$("eligFilter").value||"all";
+    var q=String($("studentSearch").value||"").trim().toLowerCase();
+    var showNames=$("names").checked;
+
+    var byStudent={};
+    rows.forEach(function(r){
+      var regClean=String(r.reg||"").trim();
+      var nameClean=String(r.name||"").trim();
+      var id=(regClean||nameClean||"unknown").toLowerCase();
+      if(!byStudent[id]){
+        byStudent[id]={
+          id:id,
+          name:nameClean||regClean||"Unknown",
+          reg:regClean||"—",
+          course:String(r.course||"").trim()||"—",
+          sessions:{}
+        };
+      }
+      var sessKey=String(r.session||"").trim()||("ts_"+String(r.ts||""));
+      byStudent[id].sessions[sessKey]=true;
+      if(nameClean&&!byStudent[id].name)byStudent[id].name=nameClean;
+      if(regClean&&byStudent[id].reg==="—")byStudent[id].reg=regClean;
+      if(r.course&&byStudent[id].course==="—")byStudent[id].course=String(r.course).trim();
+    });
+
+    var list=Object.keys(byStudent).map(function(k){
+      var st=byStudent[k];
+      var attended=Object.keys(st.sessions).length;
+      var pct=(attended/totalSessions)*100;
+      var eligible=pct>=threshold;
+      var shortfall=Math.max(0,minNeeded-attended);
+      return {
+        name:st.name,
+        reg:st.reg,
+        course:st.course,
+        attended:attended,
+        totalSessions:totalSessions,
+        pct:pct,
+        threshold:threshold,
+        eligible:eligible,
+        shortfall:shortfall
+      };
+    });
+
+    list.sort(function(a,b){return b.pct-a.pct||b.attended-a.attended||a.name.localeCompare(b.name)});
+
+    var passCount=list.filter(function(x){return x.eligible}).length;
+    var failCount=list.length-passCount;
+
+    var sum=$("calcSummary");
+    sum.innerHTML="";
+    sum.appendChild(el("span","pill","Tracked students: "+list.length));
+    sum.appendChild(el("span","pill ok",threshold+"%+ eligible: "+passCount));
+    sum.appendChild(el("span","pill bad","Below "+threshold+"%: "+failCount));
+    sum.appendChild(el("span","pill","Min sessions needed: "+minNeeded+" / "+totalSessions));
+
+    var filtered=list.filter(function(x){
+      if(filterVal==="pass"&&!x.eligible)return false;
+      if(filterVal==="fail"&&x.eligible)return false;
+      if(q){
+        var hay=(x.name+" "+x.reg+" "+x.course).toLowerCase();
+        if(hay.indexOf(q)<0)return false;
+      }
+      return true;
+    });
+
+    lastExportRows=filtered;
+    $("exportCsv").disabled=!filtered.length;
+
+    var tbody=$("calcBody");
+    tbody.innerHTML="";
+    if(!filtered.length){
+      var tr=el("tr");
+      var td=el("td","empty","No matching students for this filter.");
+      td.colSpan=6;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    filtered.forEach(function(x){
+      var tr=el("tr");
+      tr.appendChild(el("td","who",showNames?x.name:x.reg));
+      tr.appendChild(el("td","sub",x.reg));
+      tr.appendChild(el("td","sub",x.course));
+      tr.appendChild(el("td","num",x.attended+" / "+totalSessions));
+      tr.appendChild(el("td","num",x.pct.toFixed(1)+"%"));
+      var statusCell=el("td");
+      var badgeText=x.eligible?"Eligible ("+threshold+"%+)":"Need "+x.shortfall+" more";
+      statusCell.appendChild(el("span","badge "+(x.eligible?"ok":"bad"),badgeText));
+      tr.appendChild(statusCell);
+      tbody.appendChild(tr);
+    });
   }
 
   function render(){
@@ -148,6 +351,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
       li.appendChild(left);li.appendChild(el("div","time",tm(r.ts)));
       feed.appendChild(li);
     });
+    renderCalculator(rows);
     rows.forEach(function(r){seen[key(r)]=true});
     first=false;
   }
@@ -180,7 +384,13 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
     start();
   };
   $("pin").onkeydown=function(e){if(e.key==="Enter")$("go").click()};
-  $("session").onchange=render;$("names").onchange=render;
+  $("session").onchange=render;
+  $("names").onchange=render;
+  $("totalSessions").oninput=render;
+  $("thresholdPct").oninput=render;
+  $("eligFilter").onchange=render;
+  $("studentSearch").oninput=render;
+  $("exportCsv").onclick=exportEligibilityCsv;
   if(pin){start()}else{showLogin("")}
 })();
 </script>
