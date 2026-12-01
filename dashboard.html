@@ -56,6 +56,7 @@ label.chk{display:flex;align-items:center;gap:6px;font-size:.9rem}
 .login{max-width:380px;margin:12vh auto;padding:0 18px;text-align:center}
 .login .card{display:grid;gap:12px}
 button{font:inherit;font-weight:600;padding:11px 16px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 button.sec{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
 input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .lerr{color:var(--bad);min-height:1.2em;margin:0}
@@ -63,6 +64,8 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
 /* ---- 75% Attendance Calculator ---- */
 .calc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .calc-head h2{margin:0}
+.calc-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.calc-msg{font-size:.88rem;color:var(--ok);font-weight:600}
 .calc-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
 .calc-controls label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:4px}
 .calc-controls input,.calc-controls select{width:100%}
@@ -113,7 +116,11 @@ table.att-tbl tr:last-child td{border-bottom:0}
     <section class="card calc" id="calcSection">
       <div class="calc-head">
         <h2>75% attendance calculator</h2>
-        <button type="button" class="sec" id="exportCsv">Export CSV</button>
+        <div class="calc-actions">
+          <button type="button" id="calc75Btn">Calculate 75%</button>
+          <button type="button" class="sec" id="exportCsv">Export CSV</button>
+          <span class="calc-msg" id="calcMsg" role="status" aria-live="polite"></span>
+        </div>
       </div>
       <div class="calc-controls">
         <div>
@@ -390,6 +397,13 @@ table.att-tbl tr:last-child td{border-bottom:0}
   $("thresholdPct").oninput=render;
   $("eligFilter").onchange=render;
   $("studentSearch").oninput=render;
+  $("calc75Btn").onclick=function(){
+    $("thresholdPct").value="75";
+    var tot=Math.max(1,parseInt($("totalSessions").value,10)||1);
+    $("totalSessions").value=String(tot);
+    render();
+    $("calcMsg").textContent="Calculated for 75% across "+tot+" session"+(tot===1?"":"s")+".";
+  };
   $("exportCsv").onclick=exportEligibilityCsv;
   if(pin){start()}else{showLogin("")}
 })();
