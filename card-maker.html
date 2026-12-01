@@ -48,8 +48,9 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 .sheet{display:grid;gap:6mm}
 .student-block{display:flex;flex-direction:column;gap:6px}
 .pair{display:flex;flex-wrap:wrap;gap:4mm}
-.photo-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
-.photo-pick input[type=file]{width:auto;max-width:260px;padding:5px 8px;font-size:.82rem}
+.photo-pick{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:.85rem;color:var(--muted)}
+.photo-pick .pick-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.photo-pick input[type=file]{width:auto;max-width:210px;padding:5px 8px;font-size:.82rem}
 .card{position:relative;width:85.6mm;height:54mm;flex:none;background:#fff;border:.3mm solid #b9c3d9;border-radius:3.2mm;overflow:hidden;color:#3a2a2f;font-family:Arial,Helvetica,sans-serif}
 .card div{position:absolute}
 .card::before{content:"";position:absolute;inset:0;display:none;background-image:var(--logo),var(--logo);background-size:12mm 12mm,12mm 12mm;background-position:0 0,6mm 6mm;background-repeat:repeat;opacity:.09}
@@ -61,7 +62,7 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 .ctitle{left:19mm;right:2mm;top:11.8mm;text-align:center;font-weight:700;font-size:7.6pt;color:#e23a4a}
 .card.nologo .inst,.card.nologo .ctitle{left:0;right:0}
 .rule{left:2mm;right:2mm;top:19.6mm;height:.28mm;background:#1f6fb8}
-.photo{left:3.5mm;top:25mm;width:19mm;height:24mm;background:#e9edf3;border:.25mm solid #cfd6e0;border-radius:1.5mm;overflow:hidden;text-align:center;font-size:4.5pt;color:#7a8699}
+.photo{left:3.5mm;top:23mm;width:19mm;height:24mm;background:#e9edf3;border:.25mm solid #cfd6e0;border-radius:1.5mm;overflow:hidden;text-align:center;font-size:4.5pt;color:#7a8699}
 .photo::before{content:"";position:absolute;left:50%;top:6mm;width:8.8mm;height:8.8mm;margin-left:-4.4mm;border-radius:50%;background:#b6c0cf}
 .photo::after{content:"";position:absolute;left:2mm;right:2mm;top:15mm;height:18mm;border-radius:50%;background:#b6c0cf}
 .photo span{position:absolute;left:0;right:0;bottom:.8mm;z-index:2}
@@ -69,8 +70,17 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .f{white-space:nowrap}
 .fv{overflow:hidden;text-overflow:ellipsis}
-.fl{font-weight:700;font-size:5.1pt;color:#3a2a2f;line-height:2.1mm}
-.fv{font-weight:700;font-size:6.1pt;color:#1f6fb8;line-height:2.7mm}
+.fl{font-weight:700;font-size:4.8pt;color:#3a2a2f;line-height:1.8mm}
+.fv{font-weight:700;font-size:5.8pt;color:#1f6fb8;line-height:2.3mm}
+
+/* ---- Signatures on front card ---- */
+.sig-box{bottom:2.7mm;width:26mm;height:7.2mm;text-align:center}
+.sig-holder{left:26mm}
+.sig-reg{left:56mm}
+.sig-img-wrap{left:0;right:0;top:0;height:4.6mm;border-bottom:.22mm solid #3a2a2f;display:flex;align-items:flex-end;justify-content:center}
+.sig-img-wrap img{max-width:100%;max-height:4.4mm;object-fit:contain;display:block;mix-blend-mode:multiply}
+.sig-lbl{left:0;right:0;bottom:0;font-weight:700;font-size:4.4pt;color:#3a2a2f;line-height:2.1mm;white-space:nowrap}
+
 .wm{left:0;right:0;top:19mm;text-align:center;font-weight:800;font-size:34pt;color:rgba(226,58,74,.13);transform:rotate(20deg);pointer-events:none;z-index:4}
 .sn{left:0;right:0;bottom:.3mm;height:1.6mm;line-height:1.6mm;text-align:center;color:#fff;font-weight:700;font-size:4.4pt;z-index:5}
 .bandtop{left:0;right:0;top:0;height:14mm;background:#3f8fe0;color:#fff;text-align:center}
@@ -118,6 +128,11 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
         <div><label for="issue">Date of issue</label><input type="text" id="issue"></div>
         <div><label for="expiry">Expiry date</label><input type="text" id="expiry"></div>
         <div><label for="logoFile">University logo (optional)</label><input type="file" id="logoFile" accept="image/*"><p class="note" id="logoName" style="margin:4px 0 0">Using the Kumi University logo. <a href="#" id="logoReset" style="color:var(--accent);font-weight:600">Reset</a></p></div>
+        <div>
+          <label for="regSigFile">Academic Registrar's signature (optional)</label>
+          <input type="file" id="regSigFile" accept="image/*">
+          <p class="note" id="regSigName" style="margin:4px 0 0">Leave blank to print a signature line. <a href="#" id="regSigClear" style="color:var(--accent);font-weight:600" hidden>Clear</a></p>
+        </div>
         <div><label for="layout">Print layout</label><select id="layout"><option value="both">Front and back</option><option value="back">Back only (QR side)</option></select></div>
       </div>
       <div style="margin-top:12px"><label for="addr">Address lines for the back of the card</label>
@@ -127,7 +142,7 @@ Email: ar@kumiuniversity.ac.ug
 Website: www.kumiuniversity.ac.ug</textarea></div>
       <div class="row"><label class="chk"><input type="checkbox" id="showLogo" checked> Show the logo on the front</label><label class="chk"><input type="checkbox" id="usePattern" checked> Logo background pattern</label></div>
       <div class="row"><label class="chk"><input type="checkbox" id="sample" checked> Mark cards as SAMPLE (untick only for approved, real cards)</label></div>
-      <p class="note">This tool lays out the card and its QR code. Upload each student's photo directly on their generated card below before printing.</p>
+      <p class="note">This tool lays out the card and its QR code. Upload each student's photo and signature directly on their generated card below before printing (or leave blank to sign by hand).</p>
     </div>
 
     <div class="row" style="margin-top:0">
@@ -159,7 +174,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var LOGO_DEFAULT="kumi-logo.png",logoSrc=LOGO_DEFAULT;
+  var LOGO_DEFAULT="kumi-logo.png",logoSrc=LOGO_DEFAULT,regSigSrc="";
   var SAMPLE="Surname,Given name,Sex,Registration number,Faculty,Course\nYUSUF,AMINA,F,25/U/08/011/BScCS/FT,SCIE & TECH,BScCS\nOKORO,DANIEL,M,25/U/08/012/BScCS/FT,SCIE & TECH,BScCS\nMENSAH,GRACE,F,24/U/08/045/BScEng/FT,ENGINEERING,BScEng\nBANDA,SAMUEL,M,24/U/05/021/BBA/FT,BUSINESS,BBA";
 
   function pad(n){return (n<10?"0":"")+n}
@@ -197,7 +212,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+t+' '+t+'" shape-rendering="crispEdges"><rect width="'+t+'" height="'+t+'" fill="#fff"/><path d="'+p+'" fill="#000"/></svg>';
   }
   function field(card,x,row,label,value){
-    var f=el("div","f");f.style.left=x+"mm";f.style.top=(21+row*5.45)+"mm";f.style.maxWidth=(x>50?30:(x>40?18:27))+"mm";
+    var f=el("div","f");f.style.left=x+"mm";f.style.top=(20.6+row*4.35)+"mm";f.style.maxWidth=(x>50?30:(x>40?18:27))+"mm";
     f.appendChild(el("div","fl",label));f.appendChild(el("div","fv",value));
     f.firstChild.style.position="static";f.lastChild.style.position="static";
     card.appendChild(f);
@@ -221,6 +236,23 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
       ph.classList.remove("has-img");
     }
   }
+  function renderSig(wrap,src,altText){
+    wrap.innerHTML="";
+    if(src){
+      var img=document.createElement("img");
+      img.src=src;
+      img.alt=altText;
+      wrap.appendChild(img);
+    }
+  }
+  function sigBlock(cls,src,labelText){
+    var box=el("div","sig-box "+cls);
+    var wrap=el("div","sig-img-wrap");
+    renderSig(wrap,src,labelText);
+    box.appendChild(wrap);
+    box.appendChild(el("div","sig-lbl",labelText));
+    return box;
+  }
   function frontCard(s,cfg){
     var c=el("div","card");dress(c,cfg,true);
     c.appendChild(el("div","bt"));c.appendChild(el("div","bb"));
@@ -242,6 +274,8 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     field(c,54,2,"Faculty",s.faculty);
     field(c,54,3,"Course",s.course);
     field(c,54,4,"Expiry Date",cfg.expiry);
+    c.appendChild(sigBlock("sig-holder",s.sig,"Holder's Signature"));
+    c.appendChild(sigBlock("sig-reg",cfg.regSig,"Academic Registrar"));
     if(cfg.sample){c.appendChild(el("div","sn","SAMPLE CARD - NOT A VALID IDENTITY DOCUMENT"))}
     wmark(c,cfg);
     return c;
@@ -270,7 +304,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     if(!rows.length){say("Paste your student list first.","err");return}
     var cfg={inst:$("inst").value.trim()||"Sample University",motto:$("motto").value.trim(),nat:$("nat").value.trim()||"UGA",
       issue:$("issue").value.trim(),expiry:$("expiry").value.trim(),sample:$("sample").checked,
-      logo:logoSrc,showLogo:$("showLogo").checked,pattern:$("usePattern").checked,
+      logo:logoSrc,showLogo:$("showLogo").checked,pattern:$("usePattern").checked,regSig:regSigSrc,
       addr:$("addr").value.split("\n").map(function(l){return l.trim()}).filter(Boolean).slice(0,5)};
     var backOnly=$("layout").value==="back";
     var sheet=$("sheet");sheet.innerHTML="";
@@ -283,7 +317,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
       var sx=/^m/i.test(r[2]||"")?"M":(/^f/i.test(r[2]||"")?"F":"");
       if(!sx||!r[4]||!r[5]){warn++}
       var s={surname:surname,given:given,sex:sx,reg:reg,faculty:(r[4]||"").toUpperCase(),course:r[5]||"",
-        card:r[6]||("STU-"+yr+"-"+("00000"+(made+1)).slice(-5)),qrName:title(surname)+" "+title(given),sexLong:sx==="M"?"Male":(sx==="F"?"Female":""),photo:""};
+        card:r[6]||("STU-"+yr+"-"+("00000"+(made+1)).slice(-5)),qrName:title(surname)+" "+title(given),sexLong:sx==="M"?"Male":(sx==="F"?"Female":""),photo:"",sig:""};
       var block=el("div","student-block");
       var pair=el("div","pair");
       var frontEl=!backOnly?frontCard(s,cfg):null;
@@ -293,16 +327,19 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
 
       if(frontEl){
         var pick=el("div","photo-pick");
+
+        // Student photo uploader
+        var photoGrp=el("div","pick-group");
         var inputId="photo-"+made;
         var lbl=document.createElement("label");
         lbl.htmlFor=inputId;
         lbl.style.margin="0";
-        lbl.textContent="Photo for "+s.qrName+" ("+s.reg+"):";
+        lbl.textContent="Photo ("+s.qrName+"):";
         var inp=document.createElement("input");
         inp.type="file";
         inp.id=inputId;
         inp.accept="image/*";
-        var clr=el("button","sm","Remove photo");
+        var clr=el("button","sm","Remove");
         clr.type="button";
         clr.hidden=true;
         inp.onchange=function(ev){
@@ -322,9 +359,47 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
           renderPhoto(frontEl.querySelector(".photo"),"");
           clr.hidden=true;
         };
-        pick.appendChild(lbl);
-        pick.appendChild(inp);
-        pick.appendChild(clr);
+        photoGrp.appendChild(lbl);
+        photoGrp.appendChild(inp);
+        photoGrp.appendChild(clr);
+
+        // Holder's signature uploader
+        var sigGrp=el("div","pick-group");
+        var sigId="sig-"+made;
+        var sigLbl=document.createElement("label");
+        sigLbl.htmlFor=sigId;
+        sigLbl.style.margin="0";
+        sigLbl.textContent="Holder's signature:";
+        var sigInp=document.createElement("input");
+        sigInp.type="file";
+        sigInp.id=sigId;
+        sigInp.accept="image/*";
+        var sigClr=el("button","sm","Remove");
+        sigClr.type="button";
+        sigClr.hidden=true;
+        sigInp.onchange=function(ev){
+          var f=ev.target.files&&ev.target.files[0];
+          if(!f){return}
+          var rd=new FileReader();
+          rd.onload=function(){
+            s.sig=String(rd.result||"");
+            renderSig(frontEl.querySelector(".sig-holder .sig-img-wrap"),s.sig,"Holder's Signature");
+            sigClr.hidden=!s.sig;
+          };
+          rd.readAsDataURL(f);
+        };
+        sigClr.onclick=function(){
+          s.sig="";
+          sigInp.value="";
+          renderSig(frontEl.querySelector(".sig-holder .sig-img-wrap"),"","Holder's Signature");
+          sigClr.hidden=true;
+        };
+        sigGrp.appendChild(sigLbl);
+        sigGrp.appendChild(sigInp);
+        sigGrp.appendChild(sigClr);
+
+        pick.appendChild(photoGrp);
+        pick.appendChild(sigGrp);
         block.appendChild(pick);
       }
 
@@ -344,6 +419,25 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     rd.readAsDataURL(f);
   };
   $("logoReset").onclick=function(e){e.preventDefault();logoSrc=LOGO_DEFAULT;$("logoFile").value="";$("logoName").firstChild.textContent="Using the Kumi University logo. "};
+  $("regSigFile").onchange=function(e){
+    var f=e.target.files&&e.target.files[0];if(!f){return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      regSigSrc=String(rd.result);
+      $("regSigName").firstChild.textContent="Using: "+f.name+". ";
+      $("regSigClear").hidden=false;
+      document.querySelectorAll(".sig-reg .sig-img-wrap").forEach(function(w){renderSig(w,regSigSrc,"Academic Registrar")});
+    };
+    rd.readAsDataURL(f);
+  };
+  $("regSigClear").onclick=function(e){
+    e.preventDefault();
+    regSigSrc="";
+    $("regSigFile").value="";
+    $("regSigName").firstChild.textContent="Leave blank to print a signature line. ";
+    $("regSigClear").hidden=true;
+    document.querySelectorAll(".sig-reg .sig-img-wrap").forEach(function(w){renderSig(w,"","Academic Registrar")});
+  };
   $("sample").onchange=function(){
     if(!this.checked&&!confirm("Only turn off SAMPLE for cards that the university's ID office has approved. Turn it off?")){this.checked=true}
   };
