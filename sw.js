@@ -1,7 +1,10 @@
 // Service worker: lets the site work offline after the first visit.
-const V = "attendance-v1";
+const V = "attendance-v5";
 const SHELL = ["./", "index.html", "scanner.html", "dashboard.html", "card-maker.html", "sample-ids.html",
-  "manifest.json", "kumi-logo.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+  "manifest.json", "OIP.jpg", "kumi-logo.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+```[cite: 6, 10, 14]
+
+After updating `sw.js`, remember to upload `OIP.jpg` to the root of your repository if it isn't already there, then refresh your page so the new service worker takes over[cite: 6, 14].
 
 const LIBS = [
   "https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js",
