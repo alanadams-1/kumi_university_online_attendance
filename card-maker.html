@@ -30,9 +30,11 @@ h1{font-size:1.5rem;font-weight:800;margin:6px 0 2px}
 .panel h2{margin:0 0 10px;font-size:1.05rem}
 label{display:block;font-weight:600;font-size:.9rem;margin-bottom:4px}
 textarea,select,input[type=text],input[type=file]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
-textarea{min-height:130px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
+textarea{min-height:120px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
 #addr{min-height:80px;font-family:inherit;font-size:.95rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.pads-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.pad-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .chk{display:flex;align-items:center;gap:8px;font-weight:600}
 .chk input{width:auto}
@@ -46,10 +48,10 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 
 /* ---- Signature Pad & Student Uploads ---- */
 .sigpad-wrap{display:flex;flex-direction:column;gap:6px}
-.sigpad{width:100%;height:76px;background:#fff;border:1.5px dashed var(--line);border-radius:10px;touch-action:none;cursor:crosshair;display:block}
+.sigpad{width:100%;height:84px;background:#fff;border:1.5px dashed var(--accent);border-radius:10px;touch-action:none;cursor:crosshair;display:block}
 .sigpad-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sigpad-bar input[type=file]{flex:1 1 130px;padding:5px 8px;font-size:.8rem}
-.uploads{display:grid;gap:12px;margin-top:14px}
+.uploads{display:grid;gap:12px;margin-top:12px}
 .up-item{display:grid;grid-template-columns:minmax(140px,1fr) minmax(170px,1fr) minmax(220px,1.4fr);gap:12px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
 .up-item input[type=file]{padding:6px 8px;font-size:.82rem}
 .up-title{font-weight:700;font-size:.92rem}
@@ -120,7 +122,35 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
     </div>
 
     <div class="panel">
-      <h2>2. Card settings</h2>
+      <h2>2. Signature pads</h2>
+      <p class="note" style="margin:0 0 12px">Draw directly with your finger or mouse on the pads below, or upload an image file.</p>
+      <div class="pads-grid">
+        <div class="pad-box sigpad-wrap">
+          <label for="regSigPad">Academic Registrar sign pad</label>
+          <canvas id="regSigPad" class="sigpad" width="340" height="92"></canvas>
+          <div class="sigpad-bar">
+            <button type="button" class="small" id="regSigClear">Clear pad</button>
+            <input type="file" id="regSigFile" accept="image/*" aria-label="Upload registrar signature">
+          </div>
+        </div>
+        <div class="pad-box sigpad-wrap">
+          <label for="quickHolderPad">Holder sign pad (applies to first/all cards if individual pad is blank)</label>
+          <canvas id="quickHolderPad" class="sigpad" width="340" height="92"></canvas>
+          <div class="sigpad-bar">
+            <button type="button" class="small" id="quickHolderClear">Clear pad</button>
+            <label class="chk" style="margin:0;font-size:.82rem"><input type="checkbox" id="applyHolderAll"> Apply to all cards</label>
+          </div>
+        </div>
+      </div>
+
+      <div id="uploadsWrap" hidden>
+        <h3 style="margin:16px 0 6px;font-size:.98rem">Individual student photos &amp; holder sign pads</h3>
+        <div class="uploads" id="uploads"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>3. Card settings</h2>
       <div class="grid">
         <div><label for="inst">University name</label><input type="text" id="inst" value="Kumi University"></div>
         <div><label for="motto">Motto (optional)</label><input type="text" id="motto" value="Godliness &amp; Excellence for servanthood"></div>
@@ -129,14 +159,6 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
         <div><label for="expiry">Expiry date</label><input type="text" id="expiry"></div>
         <div><label for="regTitle">Registrar label</label><input type="text" id="regTitle" value="Academic Registrar"></div>
         <div><label for="logoFile">University logo (optional)</label><input type="file" id="logoFile" accept="image/*"><p class="note" id="logoName" style="margin:4px 0 0">Using the new university logo (OIP.jpg). <a href="#" id="logoReset" style="color:var(--accent);font-weight:600">Reset</a></p></div>
-        <div class="sigpad-wrap">
-          <label for="regSigPad">Registrar's signature (sign below or upload)</label>
-          <canvas id="regSigPad" class="sigpad" width="320" height="90"></canvas>
-          <div class="sigpad-bar">
-            <button type="button" class="small" id="regSigClear">Clear pad</button>
-            <input type="file" id="regSigFile" accept="image/*" aria-label="Upload registrar signature">
-          </div>
-        </div>
         <div><label for="layout">Print layout</label><select id="layout"><option value="both">Front and back</option><option value="back">Back only (QR side)</option></select></div>
       </div>
       <div style="margin-top:12px"><label for="addr">Address lines for the back of the card</label>
@@ -146,18 +168,13 @@ Email: ar@kumiuniversity.ac.ug
 Website: www.kumiuniversity.ac.ug</textarea></div>
       <div class="row"><label class="chk"><input type="checkbox" id="showLogo" checked> Show the logo on the front</label><label class="chk"><input type="checkbox" id="usePattern" checked> Logo background pattern</label></div>
       <div class="row"><label class="chk"><input type="checkbox" id="sample" checked> Mark cards as SAMPLE (untick only for approved, real cards)</label></div>
-      <div id="uploadsWrap" hidden>
-        <h2 style="margin-top:16px">Student photos &amp; holder signature pads</h2>
-        <p class="note" style="margin:0 0 8px">Upload each student's photo and draw their signature directly on the sign pad (or upload a signature image).</p>
-        <div class="uploads" id="uploads"></div>
-      </div>
       <p class="note">This tool lays out the card and its QR code in your browser; final official card issuance stays with the university's ID office.</p>
     </div>
 
     <div class="row" style="margin-top:0">
-      <button class="primary" id="make">3. Make the cards</button>
+      <button class="primary" id="make">4. Make the cards</button>
       <button id="load">Load sample list</button>
-      <button id="print" hidden>4. Print or save as PDF</button>
+      <button id="print" hidden>5. Print or save as PDF</button>
     </div>
     <p id="status" role="status" aria-live="polite"></p>
   </div>
@@ -183,7 +200,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var LOGO_DEFAULT="OIP.jpg",logoSrc=LOGO_DEFAULT,regSigSrc="";
+  var LOGO_DEFAULT="OIP.jpg",logoSrc=LOGO_DEFAULT,regSigSrc="",quickHolderSigSrc="";
   var mediaByReg={};
   var SAMPLE="Surname,Given name,Sex,Registration number,Faculty,Course\nYUSUF,AMINA,F,25/U/08/011/BScCS/FT,SCIE & TECH,BScCS\nOKORO,DANIEL,M,25/U/08/012/BScCS/FT,SCIE & TECH,BScCS\nMENSAH,GRACE,F,24/U/08/045/BScEng/FT,ENGINEERING,BScEng\nBANDA,SAMUEL,M,24/U/05/021/BBA/FT,BUSINESS,BBA";
 
@@ -197,10 +214,13 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
 
   function initSigPad(canvas,initialDataUrl,onChange){
     var ctx=canvas.getContext("2d");
-    ctx.lineWidth=2.2;
-    ctx.lineCap="round";
-    ctx.lineJoin="round";
-    ctx.strokeStyle="#14213d";
+    var inkCanvas=document.createElement("canvas");
+    inkCanvas.width=canvas.width;inkCanvas.height=canvas.height;
+    var ictx=inkCanvas.getContext("2d");
+    ictx.lineWidth=2.4;
+    ictx.lineCap="round";
+    ictx.lineJoin="round";
+    ictx.strokeStyle="#14213d";
     var drawing=false,hasInk=false;
 
     function drawGuide(){
@@ -214,23 +234,10 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
       ctx.restore();
     }
 
-    function exportTrimmed(){
+    function exportInk(){
       if(!hasInk){onChange("");return}
-      // Export without the faint baseline guide
-      var tmp=document.createElement("canvas");
-      tmp.width=canvas.width;tmp.height=canvas.height;
-      var tctx=tmp.getContext("2d");
-      tctx.drawImage(inkCanvas,0,0);
-      onChange(tmp.toDataURL("image/png"));
+      onChange(inkCanvas.toDataURL("image/png"));
     }
-
-    var inkCanvas=document.createElement("canvas");
-    inkCanvas.width=canvas.width;inkCanvas.height=canvas.height;
-    var ictx=inkCanvas.getContext("2d");
-    ictx.lineWidth=2.3;
-    ictx.lineCap="round";
-    ictx.lineJoin="round";
-    ictx.strokeStyle="#14213d";
 
     function redraw(){
       ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -284,7 +291,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     function end(){
       if(!drawing){return}
       drawing=false;
-      exportTrimmed();
+      exportInk();
     }
 
     canvas.addEventListener("mousedown",start);
@@ -310,7 +317,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
           ictx.drawImage(im,(inkCanvas.width-w)/2,(inkCanvas.height-h)/2,w,h);
           hasInk=true;
           redraw();
-          onChange(dataUrl);
+          onChange(inkCanvas.toDataURL("image/png"));
         };
         im.src=dataUrl;
       }
@@ -319,6 +326,11 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
 
   var regPadCtrl=initSigPad($("regSigPad"),"",function(url){
     regSigSrc=url;
+    if($("sheet").children.length){make()}
+  });
+
+  var quickHolderCtrl=initSigPad($("quickHolderPad"),"",function(url){
+    quickHolderSigSrc=url;
     if($("sheet").children.length){make()}
   });
 
@@ -399,14 +411,12 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     }
     c.appendChild(ph);
 
-    // Left-middle column: spaced fields with room above holder signature
     field(c,23.2,21.0,"Surname",s.surname,28.5);
     field(c,23.2,26.2,"Given Name",s.given,28.5);
     field(c,23.2,31.4,"Nationality",cfg.nat,17.5);
     field(c,41.2,31.4,"Sex",s.sex,10.5);
     field(c,23.2,36.6,"Date of Issue",cfg.issue,28.5);
 
-    // Right column: 5 evenly spaced fields ending with room above registrar signature
     field(c,53.8,21.0,"Card No.",s.card,29.5);
     field(c,53.8,25.6,"Reg No.",s.reg,29.5);
     field(c,53.8,30.2,"Faculty",s.faculty,29.5);
@@ -439,7 +449,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
   }
 
   function getValidStudents(rows){
-    var list=[],seen={},yr=new Date().getFullYear();
+    var list=[],seen={},yr=new Date().getFullYear(),applyAll=$("applyHolderAll").checked;
     rows.forEach(function(r,i){
       var surname=(r[0]||"").toUpperCase(),given=(r[1]||"").toUpperCase(),reg=r[3]||"";
       if(!surname||!given||!reg){return}
@@ -448,6 +458,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
       seen[key]=true;
       var sx=/^m/i.test(r[2]||"")?"M":(/^f/i.test(r[2]||"")?"F":"");
       var saved=mediaByReg[key]||{};
+      var fallbackSig=saved.sig||(applyAll||list.length===0?quickHolderSigSrc:"");
       list.push({
         rowIndex:i+1,
         key:key,
@@ -461,7 +472,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
         qrName:title(surname)+" "+title(given),
         sexLong:sx==="M"?"Male":(sx==="F"?"Female":""),
         photo:saved.photo||"",
-        sig:saved.sig||""
+        sig:fallbackSig
       });
     });
     return list;
@@ -495,13 +506,14 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
       pBox.appendChild(pLbl);pBox.appendChild(pInp);
 
       var sBox=el("div","sigpad-wrap");
-      var sLbl=el("label",null,"Holder's signature pad");
+      var sLbl=el("label",null,"Holder sign pad");
       var sCan=el("canvas","sigpad");sCan.width=300;sCan.height=84;
       var sBar=el("div","sigpad-bar");
       var sClr=el("button","small","Clear");sClr.type="button";
       var sInp=el("input");sInp.type="file";sInp.accept="image/*";sInp.setAttribute("aria-label","Upload signature for "+st.qrName);
 
-      var padCtrl=initSigPad(sCan,st.sig,function(url){
+      var savedSig=(mediaByReg[st.key]&&mediaByReg[st.key].sig)||"";
+      var padCtrl=initSigPad(sCan,savedSig,function(url){
         mediaByReg[st.key]=mediaByReg[st.key]||{};
         mediaByReg[st.key].sig=url;
         if($("sheet").children.length){make()}
@@ -568,10 +580,9 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     rd.onload=function(){regPadCtrl.loadImage(String(rd.result))};
     rd.readAsDataURL(f);
   };
-  $("regSigClear").onclick=function(){
-    $("regSigFile").value="";
-    regPadCtrl.clear();
-  };
+  $("regSigClear").onclick=function(){$("regSigFile").value="";regPadCtrl.clear()};
+  $("quickHolderClear").onclick=function(){quickHolderCtrl.clear()};
+  $("applyHolderAll").onchange=function(){if($("sheet").children.length){make()}};
   $("sample").onchange=function(){
     if(!this.checked&&!confirm("Only turn off SAMPLE for cards that the university's ID office has approved. Turn it off?")){this.checked=true}
   };
@@ -586,7 +597,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
   $("load").onclick=function(){
     $("data").value=SAMPLE;
     renderUploads(getValidStudents(parse(SAMPLE)));
-    say("Sample list loaded. Sign on the pads or upload photos, then tap Make the cards.");
+    say("Sample list loaded. Draw on the sign pads or upload photos, then tap Make the cards.");
   };
   $("print").onclick=function(){window.print()};
   $("file").onchange=function(e){
@@ -596,7 +607,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
       var txt=String(rd.result||"");
       $("data").value=txt;
       renderUploads(getValidStudents(parse(txt)));
-      say("File loaded. Sign on the pads or upload photos, then tap Make the cards.");
+      say("File loaded. Draw on the sign pads or upload photos, then tap Make the cards.");
     };
     rd.onerror=function(){say("Could not read that file.","err")};
     rd.readAsText(f);
