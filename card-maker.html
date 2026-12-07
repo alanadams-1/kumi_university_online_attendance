@@ -38,10 +38,17 @@ textarea{min-height:130px;font-family:ui-monospace,Consolas,monospace;font-size:
 .chk input{width:auto}
 button{font:inherit;font-weight:600;padding:11px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.small{padding:6px 10px;font-size:.82rem}
 button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #status{margin:10px 0 0;font-size:.95rem;color:var(--muted)}
 #status.ok{color:var(--ok)}#status.err{color:var(--bad)}
 .note{font-size:.88rem;color:var(--muted);margin:10px 0 0}
+.uploads{display:grid;gap:10px;margin-top:14px}
+.up-item{display:grid;grid-template-columns:minmax(150px,1fr) repeat(2,minmax(170px,1fr));gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.up-item input[type=file]{padding:6px 8px;font-size:.82rem}
+.up-title{font-weight:700;font-size:.9rem}
+.up-sub{font-size:.8rem;color:var(--muted)}
+@media (max-width:680px){.up-item{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 
 /* ---- the cards (real size: 85.6 x 54 mm) ---- */
@@ -57,15 +64,19 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 .inst{left:19mm;right:2.5mm;top:4mm;text-align:center;font-weight:800;color:#1f6fb8;white-space:nowrap}
 .ctitle{left:19mm;right:2.5mm;top:11.8mm;text-align:center;font-weight:700;font-size:7.6pt;color:#e23a4a;letter-spacing:.02em}
 .card.nologo .inst,.card.nologo .ctitle{left:0;right:0}
-.rule{left:2.5mm;right:2.5mm;top:20mm;height:.28mm;background:#1f6fb8}
-.photo{left:3mm;top:22.8mm;width:19mm;height:25.6mm;background:#e9edf3;border:.25mm solid #cfd6e0;border-radius:1.5mm;overflow:hidden;text-align:center;font-size:4.5pt;color:#7a8699}
-.photo::before{content:"";position:absolute;left:50%;top:5.5mm;width:8.6mm;height:8.6mm;margin-left:-4.3mm;border-radius:50%;background:#b6c0cf}
-.photo::after{content:"";position:absolute;left:2mm;right:2mm;top:14.5mm;height:18mm;border-radius:50%;background:#b6c0cf}
-.photo span{position:absolute;left:0;right:0;bottom:1mm;z-index:2}
+.rule{left:2.5mm;right:2.5mm;top:19.6mm;height:.28mm;background:#1f6fb8}
+.photo{left:3mm;top:21.4mm;width:18.2mm;height:22.4mm;background:#e9edf3;border:.25mm solid #cfd6e0;border-radius:1.5mm;overflow:hidden;text-align:center;font-size:4.5pt;color:#7a8699}
+.photo:not(.has-photo)::before{content:"";position:absolute;left:50%;top:4.2mm;width:7.8mm;height:7.8mm;margin-left:-3.9mm;border-radius:50%;background:#b6c0cf}
+.photo:not(.has-photo)::after{content:"";position:absolute;left:1.6mm;right:1.6mm;top:12.6mm;height:15.5mm;border-radius:50%;background:#b6c0cf}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo span{position:absolute;left:0;right:0;bottom:.8mm;z-index:2}
+.sigbox{bottom:4.3mm;height:4.8mm;border-bottom:.22mm solid #5b6478;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.sigbox img{max-width:100%;max-height:4mm;object-fit:contain;display:block;margin-bottom:.25mm}
+.siglbl{bottom:2.5mm;text-align:center;font-size:3.8pt;font-weight:700;color:#5b6478;line-height:1.3mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .f{white-space:nowrap}
 .fv{overflow:hidden;text-overflow:ellipsis}
-.fl{font-weight:700;font-size:4.8pt;color:#4b5563;line-height:2.2mm;letter-spacing:.01em}
-.fv{font-weight:700;font-size:5.9pt;color:#1f6fb8;line-height:2.9mm;margin-top:.4mm}
+.fl{font-weight:700;font-size:4.7pt;color:#4b5563;line-height:2mm;letter-spacing:.01em}
+.fv{font-weight:700;font-size:5.7pt;color:#1f6fb8;line-height:2.6mm;margin-top:.25mm}
 .wm{left:0;right:0;top:19mm;text-align:center;font-weight:800;font-size:34pt;color:rgba(226,58,74,.11);transform:rotate(20deg);pointer-events:none}
 .sn{left:0;right:0;bottom:.3mm;height:1.6mm;line-height:1.6mm;text-align:center;color:#fff;font-weight:700;font-size:4.4pt}
 .bandtop{left:0;right:0;top:0;height:14mm;background:#3f8fe0;color:#fff;text-align:center}
@@ -110,7 +121,13 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
         <div><label for="nat">Nationality</label><input type="text" id="nat" value="UGA"></div>
         <div><label for="issue">Date of issue</label><input type="text" id="issue"></div>
         <div><label for="expiry">Expiry date</label><input type="text" id="expiry"></div>
+        <div><label for="regTitle">Registrar label</label><input type="text" id="regTitle" value="Academic Registrar"></div>
         <div><label for="logoFile">University logo (optional)</label><input type="file" id="logoFile" accept="image/*"><p class="note" id="logoName" style="margin:4px 0 0">Using the new university logo (OIP.jpg). <a href="#" id="logoReset" style="color:var(--accent);font-weight:600">Reset</a></p></div>
+        <div>
+          <label for="regSigFile">Registrar's signature (optional)</label>
+          <input type="file" id="regSigFile" accept="image/*">
+          <div class="row" style="margin-top:6px"><span class="note" id="regSigName" style="margin:0">No registrar signature file selected.</span><button type="button" class="small" id="regSigClear">Clear</button></div>
+        </div>
         <div><label for="layout">Print layout</label><select id="layout"><option value="both">Front and back</option><option value="back">Back only (QR side)</option></select></div>
       </div>
       <div style="margin-top:12px"><label for="addr">Address lines for the back of the card</label>
@@ -120,7 +137,11 @@ Email: ar@kumiuniversity.ac.ug
 Website: www.kumiuniversity.ac.ug</textarea></div>
       <div class="row"><label class="chk"><input type="checkbox" id="showLogo" checked> Show the logo on the front</label><label class="chk"><input type="checkbox" id="usePattern" checked> Logo background pattern</label></div>
       <div class="row"><label class="chk"><input type="checkbox" id="sample" checked> Mark cards as SAMPLE (untick only for approved, real cards)</label></div>
-      <p class="note">This tool lays out the card and its QR code. Photos, signatures and the final card printing stay with the university's ID office.</p>
+      <div id="uploadsWrap" hidden>
+        <h2 style="margin-top:16px">Student photos &amp; holder signatures (optional)</h2>
+        <div class="uploads" id="uploads"></div>
+      </div>
+      <p class="note">This tool lays out the card and its QR code in your browser; final official card issuance stays with the university's ID office.</p>
     </div>
 
     <div class="row" style="margin-top:0">
@@ -152,7 +173,8 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var LOGO_DEFAULT="OIP.jpg",logoSrc=LOGO_DEFAULT;
+  var LOGO_DEFAULT="OIP.jpg",logoSrc=LOGO_DEFAULT,regSigSrc="";
+  var mediaByReg={};
   var SAMPLE="Surname,Given name,Sex,Registration number,Faculty,Course\nYUSUF,AMINA,F,25/U/08/011/BScCS/FT,SCIE & TECH,BScCS\nOKORO,DANIEL,M,25/U/08/012/BScCS/FT,SCIE & TECH,BScCS\nMENSAH,GRACE,F,24/U/08/045/BScEng/FT,ENGINEERING,BScEng\nBANDA,SAMUEL,M,24/U/05/021/BBA/FT,BUSINESS,BBA";
 
   function pad(n){return (n<10?"0":"")+n}
@@ -200,6 +222,20 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     f.lastChild.style.position="static";
     card.appendChild(f);
   }
+  function sigBlock(card,leftMm,widthMm,imgSrc,labelText,altText){
+    var box=el("div","sigbox");
+    box.style.left=leftMm+"mm";
+    box.style.width=widthMm+"mm";
+    if(imgSrc){
+      var im=el("img");im.src=imgSrc;im.alt=altText;
+      box.appendChild(im);
+    }
+    var lbl=el("div","siglbl",labelText);
+    lbl.style.left=leftMm+"mm";
+    lbl.style.width=widthMm+"mm";
+    card.appendChild(box);
+    card.appendChild(lbl);
+  }
   function dress(c,cfg,isFront){
     if(cfg.logo){c.style.setProperty("--logo","url('"+cfg.logo+"')")}
     if(!cfg.showLogo&&isFront){c.classList.add("nologo")}
@@ -214,21 +250,33 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     var inst=el("div","inst",name);inst.style.fontSize=(cfg.showLogo?(len<=15?14:len<=19?12:len<=26?10:8.5):(len<=16?17:len<=22?14:len<=30?11:9))+"pt";c.appendChild(inst);
     c.appendChild(el("div","ctitle","STUDENT'S IDENTITY CARD"));
     c.appendChild(el("div","rule"));
-    var ph=el("div","photo");ph.appendChild(el("span",null,"PHOTO"));c.appendChild(ph);
 
-    // Left column (x = 24mm): roomy vertical spacing across 4 rows
-    field(c,24,22.2,"Surname",s.surname,28.5);
-    field(c,24,28.8,"Given Name",s.given,28.5);
-    field(c,24,35.4,"Nationality",cfg.nat,17.5);
-    field(c,42.5,35.4,"Sex",s.sex,10);
-    field(c,24,42.0,"Date of Issue",cfg.issue,28.5);
+    var ph=el("div","photo");
+    if(s.photo){
+      ph.classList.add("has-photo");
+      var pimg=el("img");pimg.src=s.photo;pimg.alt=s.qrName+" photo";
+      ph.appendChild(pimg);
+    }else{
+      ph.appendChild(el("span",null,"PHOTO"));
+    }
+    c.appendChild(ph);
 
-    // Right column (x = 54mm): roomy spacing with margin above bottom bar
-    field(c,54,21.8,"Card No.",s.card,29.5);
-    field(c,54,27.8,"Reg No.",s.reg,29.5);
-    field(c,54,33.8,"Faculty",s.faculty,29.5);
-    field(c,54,39.8,"Course",s.course,29.5);
-    field(c,54,45.8,"Expiry Date",cfg.expiry,29.5);
+    // Left-middle column: spaced fields with room above holder signature
+    field(c,23.2,21.0,"Surname",s.surname,28.5);
+    field(c,23.2,26.2,"Given Name",s.given,28.5);
+    field(c,23.2,31.4,"Nationality",cfg.nat,17.5);
+    field(c,41.2,31.4,"Sex",s.sex,10.5);
+    field(c,23.2,36.6,"Date of Issue",cfg.issue,28.5);
+
+    // Right column: 5 evenly spaced fields ending with room above registrar signature
+    field(c,53.8,21.0,"Card No.",s.card,29.5);
+    field(c,53.8,25.6,"Reg No.",s.reg,29.5);
+    field(c,53.8,30.2,"Faculty",s.faculty,29.5);
+    field(c,53.8,34.8,"Course",s.course,29.5);
+    field(c,53.8,39.4,"Expiry Date",cfg.expiry,29.5);
+
+    sigBlock(c,23.2,27.5,s.sig,"Holder's Signature",s.qrName+" signature");
+    sigBlock(c,53.8,29.5,cfg.regSig,cfg.regTitle||"Academic Registrar","Registrar signature");
 
     if(cfg.sample){c.appendChild(el("div","sn","SAMPLE CARD - NOT A VALID IDENTITY DOCUMENT"))}
     wmark(c,cfg);
@@ -245,24 +293,102 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     qb.innerHTML=qrSvg(JSON.stringify({name:s.qrName,reg:s.reg,course:s.course,sex:s.sexLong}));
     c.appendChild(qb);
     var ad=el("div","addr");
-    cfg.addr.forEach(function(l,i){ad.appendChild(el("div",null,l));ad.lastChild.style.position="static"});
+    cfg.addr.forEach(function(l){ad.appendChild(el("div",null,l));ad.lastChild.style.position="static"});
     c.appendChild(ad);
     var sc=el("div","scan","Scan the QR code to record attendance");sc.style.top=(16.6+cfg.addr.length*3.6+0.8)+"mm";c.appendChild(sc);
     c.appendChild(el("div","found","If found, please return to the above address"));
     return c;
   }
 
+  function getValidStudents(rows){
+    var list=[],seen={},yr=new Date().getFullYear();
+    rows.forEach(function(r,i){
+      var surname=(r[0]||"").toUpperCase(),given=(r[1]||"").toUpperCase(),reg=r[3]||"";
+      if(!surname||!given||!reg){return}
+      var key=reg.toLowerCase();
+      if(seen[key]){return}
+      seen[key]=true;
+      var sx=/^m/i.test(r[2]||"")?"M":(/^f/i.test(r[2]||"")?"F":"");
+      var saved=mediaByReg[key]||{};
+      list.push({
+        rowIndex:i+1,
+        key:key,
+        surname:surname,
+        given:given,
+        sex:sx,
+        reg:reg,
+        faculty:(r[4]||"").toUpperCase(),
+        course:r[5]||"",
+        card:r[6]||("STU-"+yr+"-"+("00000"+(list.length+1)).slice(-5)),
+        qrName:title(surname)+" "+title(given),
+        sexLong:sx==="M"?"Male":(sx==="F"?"Female":""),
+        photo:saved.photo||"",
+        sig:saved.sig||""
+      });
+    });
+    return list;
+  }
+
+  function renderUploads(students){
+    var wrap=$("uploadsWrap"),box=$("uploads");
+    box.innerHTML="";
+    if(!students.length){wrap.hidden=true;return}
+    wrap.hidden=false;
+    students.forEach(function(st){
+      var row=el("div","up-item");
+      var info=el("div");
+      info.appendChild(el("div","up-title",st.qrName));
+      info.appendChild(el("div","up-sub",st.reg));
+      row.appendChild(info);
+
+      var pBox=el("div");
+      var pLbl=el("label",null,"Photo ("+st.qrName+")");
+      var pInp=el("input");pInp.type="file";pInp.accept="image/*";
+      pInp.onchange=function(e){
+        var f=e.target.files&&e.target.files[0];if(!f){return}
+        var rd=new FileReader();
+        rd.onload=function(){
+          mediaByReg[st.key]=mediaByReg[st.key]||{};
+          mediaByReg[st.key].photo=String(rd.result);
+          if($("sheet").children.length){make()}
+        };
+        rd.readAsDataURL(f);
+      };
+      pBox.appendChild(pLbl);pBox.appendChild(pInp);
+
+      var sBox=el("div");
+      var sLbl=el("label",null,"Holder's signature");
+      var sInp=el("input");sInp.type="file";sInp.accept="image/*";
+      sInp.onchange=function(e){
+        var f=e.target.files&&e.target.files[0];if(!f){return}
+        var rd=new FileReader();
+        rd.onload=function(){
+          mediaByReg[st.key]=mediaByReg[st.key]||{};
+          mediaByReg[st.key].sig=String(rd.result);
+          if($("sheet").children.length){make()}
+        };
+        rd.readAsDataURL(f);
+      };
+      sBox.appendChild(sLbl);sBox.appendChild(sInp);
+
+      row.appendChild(pBox);row.appendChild(sBox);
+      box.appendChild(row);
+    });
+  }
+
   function make(){
     if(typeof window.qrcode!=="function"){say("The QR tool did not load. Check your internet, reload the page and try again.","err");return}
     var rows=parse($("data").value);
     if(!rows.length){say("Paste your student list first.","err");return}
+    var students=getValidStudents(rows);
+    renderUploads(students);
     var cfg={inst:$("inst").value.trim()||"Sample University",motto:$("motto").value.trim(),nat:$("nat").value.trim()||"UGA",
-      issue:$("issue").value.trim(),expiry:$("expiry").value.trim(),sample:$("sample").checked,
-      logo:logoSrc,showLogo:$("showLogo").checked,pattern:$("usePattern").checked,
+      issue:$("issue").value.trim(),expiry:$("expiry").value.trim(),regTitle:$("regTitle").value.trim()||"Academic Registrar",
+      regSig:regSigSrc,sample:$("sample").checked,logo:logoSrc,showLogo:$("showLogo").checked,pattern:$("usePattern").checked,
       addr:$("addr").value.split("\n").map(function(l){return l.trim()}).filter(Boolean).slice(0,5)};
     var backOnly=$("layout").value==="back";
     var sheet=$("sheet");sheet.innerHTML="";
-    var made=0,skipped=[],warn=0,seen={},yr=new Date().getFullYear();
+    var made=0,skipped=[],warn=0,seen={};
     rows.forEach(function(r,i){
       var surname=(r[0]||"").toUpperCase(),given=(r[1]||"").toUpperCase(),reg=r[3]||"";
       if(!surname||!given||!reg){skipped.push(i+1);return}
@@ -270,8 +396,8 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
       seen[reg.toLowerCase()]=true;
       var sx=/^m/i.test(r[2]||"")?"M":(/^f/i.test(r[2]||"")?"F":"");
       if(!sx||!r[4]||!r[5]){warn++}
-      var s={surname:surname,given:given,sex:sx,reg:reg,faculty:(r[4]||"").toUpperCase(),course:r[5]||"",
-        card:r[6]||("STU-"+yr+"-"+("00000"+(made+1)).slice(-5)),qrName:title(surname)+" "+title(given),sexLong:sx==="M"?"Male":(sx==="F"?"Female":"")};
+    });
+    students.forEach(function(s){
       var pair=el("div","pair");
       if(!backOnly){pair.appendChild(frontCard(s,cfg))}
       pair.appendChild(backCard(s,cfg));
@@ -291,16 +417,37 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     rd.readAsDataURL(f);
   };
   $("logoReset").onclick=function(e){e.preventDefault();logoSrc=LOGO_DEFAULT;$("logoFile").value="";$("logoName").firstChild.textContent="Using the new university logo (OIP.jpg). "};
+  $("regSigFile").onchange=function(e){
+    var f=e.target.files&&e.target.files[0];if(!f){return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      regSigSrc=String(rd.result);
+      $("regSigName").textContent="Using: "+f.name;
+      if($("sheet").children.length){make()}
+    };
+    rd.readAsDataURL(f);
+  };
+  $("regSigClear").onclick=function(){
+    regSigSrc="";
+    $("regSigFile").value="";
+    $("regSigName").textContent="No registrar signature file selected.";
+    if($("sheet").children.length){make()}
+  };
   $("sample").onchange=function(){
     if(!this.checked&&!confirm("Only turn off SAMPLE for cards that the university's ID office has approved. Turn it off?")){this.checked=true}
   };
   $("make").onclick=make;
-  $("load").onclick=function(){$("data").value=SAMPLE;say("Sample list loaded. Tap Make the cards.")};
+  $("load").onclick=function(){$("data").value=SAMPLE;renderUploads(getValidStudents(parse(SAMPLE)));say("Sample list loaded. Tap Make the cards.")};
   $("print").onclick=function(){window.print()};
   $("file").onchange=function(e){
     var f=e.target.files&&e.target.files[0];if(!f){return}
     var rd=new FileReader();
-    rd.onload=function(){$("data").value=String(rd.result||"");say("File loaded. Tap Make the cards.")};
+    rd.onload=function(){
+      var txt=String(rd.result||"");
+      $("data").value=txt;
+      renderUploads(getValidStudents(parse(txt)));
+      say("File loaded. Tap Make the cards.");
+    };
     rd.onerror=function(){say("Could not read that file.","err")};
     rd.readAsText(f);
   };
