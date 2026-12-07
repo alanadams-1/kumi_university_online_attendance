@@ -43,12 +43,18 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 #status{margin:10px 0 0;font-size:.95rem;color:var(--muted)}
 #status.ok{color:var(--ok)}#status.err{color:var(--bad)}
 .note{font-size:.88rem;color:var(--muted);margin:10px 0 0}
-.uploads{display:grid;gap:10px;margin-top:14px}
-.up-item{display:grid;grid-template-columns:minmax(150px,1fr) repeat(2,minmax(170px,1fr));gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+
+/* ---- Signature Pad & Student Uploads ---- */
+.sigpad-wrap{display:flex;flex-direction:column;gap:6px}
+.sigpad{width:100%;height:76px;background:#fff;border:1.5px dashed var(--line);border-radius:10px;touch-action:none;cursor:crosshair;display:block}
+.sigpad-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sigpad-bar input[type=file]{flex:1 1 130px;padding:5px 8px;font-size:.8rem}
+.uploads{display:grid;gap:12px;margin-top:14px}
+.up-item{display:grid;grid-template-columns:minmax(140px,1fr) minmax(170px,1fr) minmax(220px,1.4fr);gap:12px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
 .up-item input[type=file]{padding:6px 8px;font-size:.82rem}
-.up-title{font-weight:700;font-size:.9rem}
-.up-sub{font-size:.8rem;color:var(--muted)}
-@media (max-width:680px){.up-item{grid-template-columns:1fr}}
+.up-title{font-weight:700;font-size:.92rem}
+.up-sub{font-size:.8rem;color:var(--muted);margin-top:2px}
+@media (max-width:740px){.up-item{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 
 /* ---- the cards (real size: 85.6 x 54 mm) ---- */
@@ -71,7 +77,7 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .photo span{position:absolute;left:0;right:0;bottom:.8mm;z-index:2}
 .sigbox{bottom:4.3mm;height:4.8mm;border-bottom:.22mm solid #5b6478;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-.sigbox img{max-width:100%;max-height:4mm;object-fit:contain;display:block;margin-bottom:.25mm}
+.sigbox img{max-width:100%;max-height:4.4mm;object-fit:contain;display:block;margin-bottom:.2mm}
 .siglbl{bottom:2.5mm;text-align:center;font-size:3.8pt;font-weight:700;color:#5b6478;line-height:1.3mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .f{white-space:nowrap}
 .fv{overflow:hidden;text-overflow:ellipsis}
@@ -123,10 +129,13 @@ button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-vis
         <div><label for="expiry">Expiry date</label><input type="text" id="expiry"></div>
         <div><label for="regTitle">Registrar label</label><input type="text" id="regTitle" value="Academic Registrar"></div>
         <div><label for="logoFile">University logo (optional)</label><input type="file" id="logoFile" accept="image/*"><p class="note" id="logoName" style="margin:4px 0 0">Using the new university logo (OIP.jpg). <a href="#" id="logoReset" style="color:var(--accent);font-weight:600">Reset</a></p></div>
-        <div>
-          <label for="regSigFile">Registrar's signature (optional)</label>
-          <input type="file" id="regSigFile" accept="image/*">
-          <div class="row" style="margin-top:6px"><span class="note" id="regSigName" style="margin:0">No registrar signature file selected.</span><button type="button" class="small" id="regSigClear">Clear</button></div>
+        <div class="sigpad-wrap">
+          <label for="regSigPad">Registrar's signature (sign below or upload)</label>
+          <canvas id="regSigPad" class="sigpad" width="320" height="90"></canvas>
+          <div class="sigpad-bar">
+            <button type="button" class="small" id="regSigClear">Clear pad</button>
+            <input type="file" id="regSigFile" accept="image/*" aria-label="Upload registrar signature">
+          </div>
         </div>
         <div><label for="layout">Print layout</label><select id="layout"><option value="both">Front and back</option><option value="back">Back only (QR side)</option></select></div>
       </div>
@@ -138,7 +147,8 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
       <div class="row"><label class="chk"><input type="checkbox" id="showLogo" checked> Show the logo on the front</label><label class="chk"><input type="checkbox" id="usePattern" checked> Logo background pattern</label></div>
       <div class="row"><label class="chk"><input type="checkbox" id="sample" checked> Mark cards as SAMPLE (untick only for approved, real cards)</label></div>
       <div id="uploadsWrap" hidden>
-        <h2 style="margin-top:16px">Student photos &amp; holder signatures (optional)</h2>
+        <h2 style="margin-top:16px">Student photos &amp; holder signature pads</h2>
+        <p class="note" style="margin:0 0 8px">Upload each student's photo and draw their signature directly on the sign pad (or upload a signature image).</p>
         <div class="uploads" id="uploads"></div>
       </div>
       <p class="note">This tool lays out the card and its QR code in your browser; final official card issuance stays with the university's ID office.</p>
@@ -184,6 +194,134 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
 
   function say(msg,kind){var s=$("status");s.textContent=msg;s.className=kind||""}
   function el(tag,cls,text){var e=document.createElement(tag);if(cls){e.className=cls}if(text!=null){e.textContent=text}return e}
+
+  function initSigPad(canvas,initialDataUrl,onChange){
+    var ctx=canvas.getContext("2d");
+    ctx.lineWidth=2.2;
+    ctx.lineCap="round";
+    ctx.lineJoin="round";
+    ctx.strokeStyle="#14213d";
+    var drawing=false,hasInk=false;
+
+    function drawGuide(){
+      ctx.save();
+      ctx.strokeStyle="#d5dbe6";
+      ctx.lineWidth=1;
+      ctx.beginPath();
+      ctx.moveTo(14,canvas.height-18);
+      ctx.lineTo(canvas.width-14,canvas.height-18);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function exportTrimmed(){
+      if(!hasInk){onChange("");return}
+      // Export without the faint baseline guide
+      var tmp=document.createElement("canvas");
+      tmp.width=canvas.width;tmp.height=canvas.height;
+      var tctx=tmp.getContext("2d");
+      tctx.drawImage(inkCanvas,0,0);
+      onChange(tmp.toDataURL("image/png"));
+    }
+
+    var inkCanvas=document.createElement("canvas");
+    inkCanvas.width=canvas.width;inkCanvas.height=canvas.height;
+    var ictx=inkCanvas.getContext("2d");
+    ictx.lineWidth=2.3;
+    ictx.lineCap="round";
+    ictx.lineJoin="round";
+    ictx.strokeStyle="#14213d";
+
+    function redraw(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      drawGuide();
+      ctx.drawImage(inkCanvas,0,0);
+    }
+
+    if(initialDataUrl){
+      var im=new Image();
+      im.onload=function(){
+        ictx.clearRect(0,0,inkCanvas.width,inkCanvas.height);
+        var scale=Math.min(inkCanvas.width/im.width,inkCanvas.height/im.height);
+        var w=im.width*scale,h=im.height*scale;
+        ictx.drawImage(im,(inkCanvas.width-w)/2,(inkCanvas.height-h)/2,w,h);
+        hasInk=true;
+        redraw();
+      };
+      im.src=initialDataUrl;
+    }else{
+      redraw();
+    }
+
+    function pos(e){
+      var r=canvas.getBoundingClientRect();
+      var cx=e.touches?e.touches[0].clientX:e.clientX;
+      var cy=e.touches?e.touches[0].clientY:e.clientY;
+      return {
+        x:(cx-r.left)*(canvas.width/r.width),
+        y:(cy-r.top)*(canvas.height/r.height)
+      };
+    }
+
+    function start(e){
+      e.preventDefault();
+      drawing=true;hasInk=true;
+      var p=pos(e);
+      ictx.beginPath();
+      ictx.moveTo(p.x,p.y);
+      ictx.lineTo(p.x+0.1,p.y+0.1);
+      ictx.stroke();
+      redraw();
+    }
+    function move(e){
+      if(!drawing){return}
+      e.preventDefault();
+      var p=pos(e);
+      ictx.lineTo(p.x,p.y);
+      ictx.stroke();
+      redraw();
+    }
+    function end(){
+      if(!drawing){return}
+      drawing=false;
+      exportTrimmed();
+    }
+
+    canvas.addEventListener("mousedown",start);
+    canvas.addEventListener("mousemove",move);
+    window.addEventListener("mouseup",end);
+    canvas.addEventListener("touchstart",start,{passive:false});
+    canvas.addEventListener("touchmove",move,{passive:false});
+    canvas.addEventListener("touchend",end);
+
+    return {
+      clear:function(){
+        hasInk=false;
+        ictx.clearRect(0,0,inkCanvas.width,inkCanvas.height);
+        redraw();
+        onChange("");
+      },
+      loadImage:function(dataUrl){
+        var im=new Image();
+        im.onload=function(){
+          ictx.clearRect(0,0,inkCanvas.width,inkCanvas.height);
+          var scale=Math.min(inkCanvas.width/im.width,inkCanvas.height/im.height);
+          var w=im.width*scale,h=im.height*scale;
+          ictx.drawImage(im,(inkCanvas.width-w)/2,(inkCanvas.height-h)/2,w,h);
+          hasInk=true;
+          redraw();
+          onChange(dataUrl);
+        };
+        im.src=dataUrl;
+      }
+    };
+  }
+
+  var regPadCtrl=initSigPad($("regSigPad"),"",function(url){
+    regSigSrc=url;
+    if($("sheet").children.length){make()}
+  });
+
   function splitLine(line,d){
     var out=[],cur="",q=false;
     for(var i=0;i<line.length;i++){
@@ -342,7 +480,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
       row.appendChild(info);
 
       var pBox=el("div");
-      var pLbl=el("label",null,"Photo ("+st.qrName+")");
+      var pLbl=el("label",null,"Student photo");
       var pInp=el("input");pInp.type="file";pInp.accept="image/*";
       pInp.onchange=function(e){
         var f=e.target.files&&e.target.files[0];if(!f){return}
@@ -356,20 +494,28 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
       };
       pBox.appendChild(pLbl);pBox.appendChild(pInp);
 
-      var sBox=el("div");
-      var sLbl=el("label",null,"Holder's signature");
-      var sInp=el("input");sInp.type="file";sInp.accept="image/*";
+      var sBox=el("div","sigpad-wrap");
+      var sLbl=el("label",null,"Holder's signature pad");
+      var sCan=el("canvas","sigpad");sCan.width=300;sCan.height=84;
+      var sBar=el("div","sigpad-bar");
+      var sClr=el("button","small","Clear");sClr.type="button";
+      var sInp=el("input");sInp.type="file";sInp.accept="image/*";sInp.setAttribute("aria-label","Upload signature for "+st.qrName);
+
+      var padCtrl=initSigPad(sCan,st.sig,function(url){
+        mediaByReg[st.key]=mediaByReg[st.key]||{};
+        mediaByReg[st.key].sig=url;
+        if($("sheet").children.length){make()}
+      });
+      sClr.onclick=function(){sInp.value="";padCtrl.clear()};
       sInp.onchange=function(e){
         var f=e.target.files&&e.target.files[0];if(!f){return}
         var rd=new FileReader();
-        rd.onload=function(){
-          mediaByReg[st.key]=mediaByReg[st.key]||{};
-          mediaByReg[st.key].sig=String(rd.result);
-          if($("sheet").children.length){make()}
-        };
+        rd.onload=function(){padCtrl.loadImage(String(rd.result))};
         rd.readAsDataURL(f);
       };
-      sBox.appendChild(sLbl);sBox.appendChild(sInp);
+
+      sBar.appendChild(sClr);sBar.appendChild(sInp);
+      sBox.appendChild(sLbl);sBox.appendChild(sCan);sBox.appendChild(sBar);
 
       row.appendChild(pBox);row.appendChild(sBox);
       box.appendChild(row);
@@ -381,7 +527,6 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     var rows=parse($("data").value);
     if(!rows.length){say("Paste your student list first.","err");return}
     var students=getValidStudents(rows);
-    renderUploads(students);
     var cfg={inst:$("inst").value.trim()||"Sample University",motto:$("motto").value.trim(),nat:$("nat").value.trim()||"UGA",
       issue:$("issue").value.trim(),expiry:$("expiry").value.trim(),regTitle:$("regTitle").value.trim()||"Academic Registrar",
       regSig:regSigSrc,sample:$("sample").checked,logo:logoSrc,showLogo:$("showLogo").checked,pattern:$("usePattern").checked,
@@ -408,36 +553,41 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
     if(warn){msg+=" "+warn+" student(s) have no sex, faculty or course filled in."}
     say(msg,made?(skipped.length||warn?"":"ok"):"err");
     $("print").hidden=!made;
-    if(made){sheet.scrollIntoView({behavior:"smooth",block:"start"})}
   }
+
   $("logoFile").onchange=function(e){
     var f=e.target.files&&e.target.files[0];if(!f){return}
     var rd=new FileReader();
-    rd.onload=function(){logoSrc=String(rd.result);$("logoName").firstChild.textContent="Using your file: "+f.name+". "};
+    rd.onload=function(){logoSrc=String(rd.result);$("logoName").firstChild.textContent="Using your file: "+f.name+". ";if($("sheet").children.length){make()}};
     rd.readAsDataURL(f);
   };
-  $("logoReset").onclick=function(e){e.preventDefault();logoSrc=LOGO_DEFAULT;$("logoFile").value="";$("logoName").firstChild.textContent="Using the new university logo (OIP.jpg). "};
+  $("logoReset").onclick=function(e){e.preventDefault();logoSrc=LOGO_DEFAULT;$("logoFile").value="";$("logoName").firstChild.textContent="Using the new university logo (OIP.jpg). ";if($("sheet").children.length){make()}};
   $("regSigFile").onchange=function(e){
     var f=e.target.files&&e.target.files[0];if(!f){return}
     var rd=new FileReader();
-    rd.onload=function(){
-      regSigSrc=String(rd.result);
-      $("regSigName").textContent="Using: "+f.name;
-      if($("sheet").children.length){make()}
-    };
+    rd.onload=function(){regPadCtrl.loadImage(String(rd.result))};
     rd.readAsDataURL(f);
   };
   $("regSigClear").onclick=function(){
-    regSigSrc="";
     $("regSigFile").value="";
-    $("regSigName").textContent="No registrar signature file selected.";
-    if($("sheet").children.length){make()}
+    regPadCtrl.clear();
   };
   $("sample").onchange=function(){
     if(!this.checked&&!confirm("Only turn off SAMPLE for cards that the university's ID office has approved. Turn it off?")){this.checked=true}
   };
-  $("make").onclick=make;
-  $("load").onclick=function(){$("data").value=SAMPLE;renderUploads(getValidStudents(parse(SAMPLE)));say("Sample list loaded. Tap Make the cards.")};
+  $("data").addEventListener("input",function(){
+    renderUploads(getValidStudents(parse(this.value)));
+  });
+  $("make").onclick=function(){
+    renderUploads(getValidStudents(parse($("data").value)));
+    make();
+    if($("sheet").children.length){$("sheet").scrollIntoView({behavior:"smooth",block:"start"})}
+  };
+  $("load").onclick=function(){
+    $("data").value=SAMPLE;
+    renderUploads(getValidStudents(parse(SAMPLE)));
+    say("Sample list loaded. Sign on the pads or upload photos, then tap Make the cards.");
+  };
   $("print").onclick=function(){window.print()};
   $("file").onchange=function(e){
     var f=e.target.files&&e.target.files[0];if(!f){return}
@@ -446,7 +596,7 @@ Website: www.kumiuniversity.ac.ug</textarea></div>
       var txt=String(rd.result||"");
       $("data").value=txt;
       renderUploads(getValidStudents(parse(txt)));
-      say("File loaded. Tap Make the cards.");
+      say("File loaded. Sign on the pads or upload photos, then tap Make the cards.");
     };
     rd.onerror=function(){say("Could not read that file.","err")};
     rd.readAsText(f);
